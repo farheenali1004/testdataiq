@@ -1,0 +1,41 @@
+# Secrets: never commit real credentials
+.env
+.env.*
+!.env.example
+*.env
+# API keys and credential files
+*api-key*
+*apikey*
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+credentials*.json
+secrets.*
+.claude/settings.local.json
+
+# Maven build output (any module)
+target/
+
+# Node / Vite build output (any module)
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+
+# IDE and editor temporary files
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.iml
+*.swp
+*.swo
+*~
+.history/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
