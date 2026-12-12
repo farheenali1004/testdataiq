@@ -1,0 +1,2 @@
+org.springframework.boot.EnvironmentPostProcessor=com.testdataiq.backend.ai.AiConfigurationEnvironmentPostProcessor
+org.springframework.boot.diagnostics.FailureAnalyzer=com.testdataiq.backend.ai.AiConfigurationFailureAnalyzer

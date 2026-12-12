@@ -17,7 +17,7 @@ export default defineConfig({
     },
   },
   test: {
-    // No test files exist yet; keep `npm test` green until features arrive.
-    passWithNoTests: true,
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.ts'],
   },
 })

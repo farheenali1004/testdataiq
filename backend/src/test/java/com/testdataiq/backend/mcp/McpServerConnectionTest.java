@@ -23,7 +23,9 @@ import org.springframework.boot.test.context.SpringBootTest;
  * Connects the backend's MCP client to the running MCP server and checks tool discovery and invocation.
  * Runs only when the MCP server is listening on localhost:8086; otherwise it is skipped, not failed.
  */
-@SpringBootTest(properties = "spring.ai.openai.api-key=test-placeholder-not-a-secret")
+@SpringBootTest(properties = {
+        "spring.ai.openai.api-key=test-placeholder-not-a-secret",
+        "spring.ai.openai.chat.options.model=test-model-not-called" })
 class McpServerConnectionTest {
 
     @Autowired
