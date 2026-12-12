@@ -51,6 +51,20 @@
 			<artifactId>spring-ai-starter-mcp-server-webmvc</artifactId>
 		</dependency>
 
+		<!-- Validation and generation engines, consumed as a plain library jar. The backend's Spring
+		     dependencies are excluded: the engines are pure Java and need none of them.
+		     Requires `mvn install` in backend/ first. -->
+		<dependency>
+			<groupId>com.testdataiq</groupId>
+			<artifactId>backend</artifactId>
+			<version>0.0.1-SNAPSHOT</version>
+			<exclusions>
+				<exclusion>
+					<groupId>*</groupId>
+					<artifactId>*</artifactId>
+				</exclusion>
+			</exclusions>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>

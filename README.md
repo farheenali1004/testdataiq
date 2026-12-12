@@ -49,10 +49,10 @@ starter requires a credential at startup. Tests use a dummy placeholder instead.
 ## Build and verify
 
 ```bash
-# Backend
-cd backend && mvn verify
+# Backend (installs the engine library that mcp-server depends on)
+cd backend && mvn install
 
-# MCP server
+# MCP server (requires the backend installed above)
 cd mcp-server && mvn verify
 
 # Frontend

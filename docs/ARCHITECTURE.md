@@ -36,7 +36,28 @@ Written for: engineers new to this codebase.
   (`https://openrouter.ai/api/v1`). The Spring AI MCP client starter lets the backend call
   the MCP server.
 - **mcp-server/** - separate Spring Boot 4.1.1 application on 8086 using the Spring AI MCP
-  server WebMVC starter. It is planned to expose `get_supported_schema` and `get_boundary_values`.
+  server WebMVC starter. Exposes `get_supported_schema` and `get_boundary_values` over streamable
+  HTTP at `/mcp`. The tools delegate to the backend's validation and generation engines (see
+  "MCP integration" below); they contain no rule logic of their own.
+
+## MCP integration (Milestone 4)
+
+- **Shared engine as a library.** `mcp-server` depends on `com.testdataiq:backend` as its plain
+  library jar. The backend's Spring Boot executable jar uses the `exec` classifier, so the plain jar
+  holds only the engine classes. The backend's Spring dependencies are excluded in `mcp-server/pom.xml`.
+  **Build order:** run `mvn install` in `backend/` before building `mcp-server/`.
+- **Public facades.** `validation.SupportedSchema` describes fields and operators.
+  `generation.BoundaryAnalysis` runs the existing planner for BOUNDARY scenarios and returns the
+  feasible values with expected results. Neither changes the engine logic.
+- **Tool errors** (unknown field, invalid operator, contradictory rules, missing rules) are returned
+  with the MCP tool-error status (`isError: true`). The result body keeps the structured `error`,
+  `message` and `details` fields, so the calling model can read and correct the input. Successful
+  results keep `isError: false`. The tools use Spring AI's `@McpTool` annotation, which lets a method
+  return a `CallToolResult` directly; they are marked read-only and idempotent.
+- **Backend client.** `spring.ai.mcp.client.streamable-http.connections.testdataiq.url` points at
+  `http://localhost:8086`. `spring.ai.mcp.client.initialized=false` keeps the backend startable when
+  the MCP server is down; clients connect on explicit `initialize()`.
+  `McpServerConnectionTest` runs against the live server and is skipped when port 8086 is closed.
 - **docs/**, **samples/** - documentation and sample schemas/outputs.
 
 ## Configuration

@@ -35,11 +35,14 @@ Written for: the project author tracking capstone progress.
 - Confirm the OpenRouter call path with a real key, supplied via `OPENROUTER_API_KEY`
   (not yet verified end-to-end).
 
-## Phase 2 - MCP server tools
+## Phase 2 - MCP server tools (complete, Milestone 4)
 
-- Implement `get_supported_schema` and `get_boundary_values`.
-- Add tests for each tool.
-- Wire the backend's MCP client to the MCP server on port 8086.
+- [x] Implement `get_supported_schema` and `get_boundary_values` (Spring AI `@Tool`, port 8086, `/mcp`).
+- [x] Add tests for each tool (unit tests, plus a Spring test that both tools are registered).
+- [x] Wire the backend's MCP client to the MCP server on port 8086 (lazy connection; see
+      [ARCHITECTURE.md](ARCHITECTURE.md)). Verified live: tool discovery and invocation over HTTP,
+      and a backend-to-server call.
+- [ ] Phase 4 item "boundary values from the MCP tools" can now be wired in the generation flow (next step).
 
 ## Phase 3 - Scenario generation (AI)
 
