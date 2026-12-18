@@ -19,6 +19,13 @@ final class RecordFactory {
     /** Upper bound on attempts for one unique value. Guarantees termination. */
     static final int MAX_UNIQUE_ATTEMPTS = 10_000;
 
+    /** Readable draws tried for one unique value before falling back to generated text. */
+    private static final int READABLE_ATTEMPTS = 20;
+
+    /** Indian mobile numbers are 10 digits and start with 6, 7, 8 or 9. */
+    private static final int INDIAN_MOBILE_LENGTH = 10;
+    private static final String INDIAN_MOBILE_LEADING_DIGITS = "6789";
+
     private static final long AGE_SPREAD = 1_000L;
     private static final long BALANCE_SPREAD_CENTS = 1_000_000L;
 
@@ -72,7 +79,82 @@ final class RecordFactory {
         return switch (field) {
             case AGE -> ageValue(c, rng);
             case ACCOUNT_BALANCE -> balanceValue(c, rng);
+            case CUSTOMER_NAME -> baseName(c, rng);
+            case MOBILE_NUMBER -> mobileNumber(c.lengthFor(0), rng);
             default -> textOfLength(field, c.lengthFor(0), rng);
+        };
+    }
+
+    /** A readable name from the pool when one fits the length rules, otherwise generated text. */
+    private String baseName(FieldConstraints c, Random rng) {
+        for (int attempt = 0; attempt < READABLE_ATTEMPTS; attempt++) {
+            String name = IndianNames.random(rng);
+            if (c.acceptsLength(name.length())) {
+                return name;
+            }
+        }
+        return textOfLength(Field.CUSTOMER_NAME, c.lengthFor(0), rng);
+    }
+
+    /**
+     * A 10-digit number starting with 6, 7, 8 or 9 when the length is 10. Any other length gets plain
+     * digits. The number is fictional and is not checked against any live numbering plan.
+     */
+    static String mobileNumber(int length, Random rng) {
+        if (length == INDIAN_MOBILE_LENGTH) {
+            char lead = INDIAN_MOBILE_LEADING_DIGITS.charAt(rng.nextInt(INDIAN_MOBILE_LEADING_DIGITS.length()));
+            return lead + randomString(FieldConstraints.DIGITS, length - 1, rng);
+        }
+        return randomString(FieldConstraints.DIGITS, length, rng);
+    }
+
+    /**
+     * An email of exactly {@code total} characters: a readable local part from a fictional name, then a
+     * reserved example domain when the length allows. Caller ensures {@code total >= MIN_EMAIL_LENGTH}.
+     */
+    static String readableEmail(int total, Random rng) {
+        String domain = emailDomain(total, 1, rng);
+        return readableLocal(total - domain.length(), rng) + domain;
+    }
+
+    /**
+     * The domain for an email of {@code length} characters that leaves at least {@code minLocal}
+     * characters for the local part. A reserved domain is used when it fits, otherwise the short fallback.
+     */
+    static String emailDomain(int length, int minLocal, Random rng) {
+        if (length - FieldConstraints.RESERVED_DOMAIN_LENGTH >= minLocal) {
+            return FieldConstraints.EMAIL_DOMAINS.get(rng.nextInt(FieldConstraints.EMAIL_DOMAINS.size()));
+        }
+        return FieldConstraints.EMAIL_SUFFIX;
+    }
+
+    /**
+     * Exactly {@code length} characters of "first.last" plus digits, or a cut of it. A cut that would end
+     * with a dot ends with a digit instead, so the local part stays valid.
+     */
+    private static String readableLocal(int length, Random rng) {
+        String base = IndianNames.randomLocalPart(rng);
+        if (base.length() >= length) {
+            String cut = base.substring(0, length);
+            return cut.endsWith(".") ? cut.substring(0, length - 1) + randomString(FieldConstraints.DIGITS, 1, rng) : cut;
+        }
+        return base + randomString(FieldConstraints.DIGITS, length - base.length(), rng);
+    }
+
+    /**
+     * A readable candidate for a unique text field, or null when none fits the length rules. Used before
+     * the generated fallback, and checked against {@link UniqueState} by the caller.
+     */
+    private String readableCandidate(Field field, FieldConstraints c, Random rng) {
+        return switch (field) {
+            case CUSTOMER_NAME -> {
+                String name = IndianNames.random(rng);
+                yield c.acceptsLength(name.length()) ? name : null;
+            }
+            case EMAIL -> c.lengthFor(0) >= FieldConstraints.MIN_EMAIL_LENGTH
+                    ? readableEmail(c.lengthFor(0), rng) : null;
+            case MOBILE_NUMBER -> mobileNumber(c.lengthFor(0), rng);
+            default -> null;
         };
     }
 
@@ -83,6 +165,16 @@ final class RecordFactory {
      */
     Object uniqueValue(Field field, Random rng, UniqueState state) {
         FieldConstraints c = constraints.get(field);
+        if (field == Field.CUSTOMER_NAME || field == Field.EMAIL || field == Field.MOBILE_NUMBER) {
+            // Readable candidates are tracked in UniqueState like any other value. When none is free
+            // after a few draws, the generated fallback below is used, and its suffix keeps it unique.
+            for (int attempt = 0; attempt < READABLE_ATTEMPTS; attempt++) {
+                String candidate = readableCandidate(field, c, rng);
+                if (candidate != null && state.tryTake(field, candidate)) {
+                    return candidate;
+                }
+            }
+        }
         if (field.type() == Field.FieldType.TEXT) {
             return uniqueText(field, c, rng, state);
         }
@@ -130,8 +222,8 @@ final class RecordFactory {
         String alphabet = c.alphabet();
         if (field == Field.EMAIL) {
             if (length >= FieldConstraints.MIN_EMAIL_LENGTH) {
-                return randomString(alphabet, length - FieldConstraints.EMAIL_SUFFIX_LENGTH, rng)
-                        + FieldConstraints.EMAIL_SUFFIX;
+                String domain = emailDomain(length, 1, rng);
+                return randomString(alphabet, length - domain.length(), rng) + domain;
             }
             return randomString(alphabet, length, rng);
         }
@@ -173,8 +265,8 @@ final class RecordFactory {
                                           Random rng, String alphabet) {
         String suffix = encode(ordinal, width, alphabet);
         if (field == Field.EMAIL) {
-            return randomString(alphabet, length - FieldConstraints.EMAIL_SUFFIX_LENGTH - width, rng)
-                    + suffix + FieldConstraints.EMAIL_SUFFIX;
+            String domain = emailDomain(length, width, rng);
+            return randomString(alphabet, length - domain.length() - width, rng) + suffix + domain;
         }
         String text = randomString(alphabet, length - width, rng) + suffix;
         return field == Field.CUSTOMER_NAME ? capitalize(text) : text;

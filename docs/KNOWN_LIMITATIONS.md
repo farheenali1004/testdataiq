@@ -1,8 +1,41 @@
-# TestDataIQ - Known Limitations (Milestones 2 and 3)
+# TestDataIQ - Known Limitations
+
+Scope: this file has two parts. Part A (system-level, 2026-12-18) covers the whole application as it
+stands for the capstone. Part B (entries 1 to 4) covers the validation engine (Milestone 2) and the
+deterministic synthetic data generator (Milestone 3).
+
+## Part A: System-level limitations (2026-12-18)
+
+| # | Limitation | Severity | Evidence / note |
+|---|---|---|---|
+| S1 | No authentication, authorization or CORS configuration on backend or MCP server | High if shared | No security dependency in either `pom.xml`; no CORS code. See [GOVERNANCE.md](GOVERNANCE.md) |
+| S2 | No deployment package (no Dockerfile, compose or hosting) | Medium | Repository has none. See [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) |
+| S3 | Live analysis verified with one request on one free model | Medium | Single run on 2026-12-18. See [EVALUATION_REPORT.md](EVALUATION_REPORT.md) |
+| S4 | A browser analysis once stayed pending about three minutes; cause not confirmed | Medium | No backend log was kept for that run. See [OBSERVABILITY.md](OBSERVABILITY.md) |
+| S5 | RAG knowledge base is four documents (11 chunks); retrieval evaluated on four manually assessed queries | Medium | [RAG_ARCHITECTURE.md](RAG_ARCHITECTURE.md) section 11 |
+| S6 | RAG is off by default (`RAG_INDEX_ON_STARTUP=false`); the index is used only when enabled | Low | Documented in README and `application.properties` |
+| S7 | MCP client connects on first use, not at startup, so the first analysis carries the connection cost | Low | `spring.ai.mcp.client.initialized=false` |
+| S8 | No metrics, tracing or request timing | Medium | Only health endpoint and logs. See [OBSERVABILITY.md](OBSERVABILITY.md) |
+| S9 | Backend test run: 383 run, 382 passed, 1 skipped (live-model test is opt-in) | Info | Do not quote "383 passed" without the skip |
+| S10 | Local `.env` holds variables the code does not read (`GITHUB_PAT`, `GEMINI_API_KEY`, `ADMIN_TOKEN`, `COACH_*`); a GitHub token is among them | High (credential hygiene) | Not tracked by git. Remove and rotate. See [GOVERNANCE.md](GOVERNANCE.md) |
+| S11 | Free-tier model has no service commitment and may rate-limit | Medium | OpenRouter free tier |
+| S12 | Live LLM test is not run by default, so model behaviour is not covered by the automated suite | Low | `LiveRequirementAnalysisTest` is gated |
+
+### Submission blockers
+
+1. **Uncommitted work.** The working tree has modified and untracked files (README, generator, new docs and tests).
+   Review and commit when approved. Nothing was committed in this pass.
+2. **Browser demonstration not verified** in this documentation pass. Run it and record the result before presenting it as verified.
+3. **Local credential hygiene (S10).** Remove unused entries from the local `.env` and rotate any token that was shared.
+4. **Clean-machine start not tested** (V-5 in the task list).
+
+---
+
+## Part B: Engine and generator limitations (Milestones 2 and 3)
 
 Written for: engineers working on TestDataIQ, including the Milestone 4 (MCP integration) work.
 
-This document records the limitations of the validation engine (Milestone 2) and the deterministic
+This section records the limitations of the validation engine (Milestone 2) and the deterministic
 synthetic data generator (Milestone 3) as they stand before MCP integration begins. Each entry lists
 its description, an example, its impact, its severity, a workaround, and a possible future improvement.
 

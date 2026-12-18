@@ -22,6 +22,13 @@ final class FieldConstraints {
     static final long DEFAULT_BALANCE_LOW_CENTS = 0L;
     static final long DEFAULT_BALANCE_HIGH_CENTS = 1_000_000L;
     static final int MIN_EMAIL_LENGTH = 6;
+    /** Reserved example domains (RFC 2606). Each is exactly {@link #RESERVED_DOMAIN_LENGTH} characters. */
+    static final List<String> EMAIL_DOMAINS = List.of("@example.com", "@example.org", "@example.net");
+    static final int RESERVED_DOMAIN_LENGTH = 12;
+    /**
+     * Short fallback domain, used only when a length limit leaves no room for a reserved domain. It also
+     * sets the minimum length that {@link #lengthFor} reserves for an email.
+     */
     static final String EMAIL_SUFFIX = "@x.io";
     static final int EMAIL_SUFFIX_LENGTH = EMAIL_SUFFIX.length();
 
@@ -147,11 +154,16 @@ final class FieldConstraints {
         };
     }
 
+    /** True when a text value of {@code length} characters satisfies the length rules. */
+    boolean acceptsLength(int length) {
+        return length >= minLength && (maxLength == null || length <= maxLength);
+    }
+
     int preferredLength() {
         return switch (field) {
             case CUSTOMER_ID -> 8;
             case CUSTOMER_NAME -> 12;
-            case EMAIL -> 14;
+            case EMAIL -> 24;
             case MOBILE_NUMBER -> 10;
             case AGE, ACCOUNT_BALANCE -> 8;
         };

@@ -53,7 +53,7 @@ class PositiveGenerationTest {
         GenerationResult result = generate(standardRules(), 100, 3L, ScenarioCategory.POSITIVE);
         Set<String> emails = new HashSet<>();
         for (GeneratedRecord r : result.records()) {
-            assertTrue(r.record().email().matches("[a-z0-9]+@x\\.io"), r.record().email());
+            assertTrue(r.record().email().matches("[a-z0-9.]+@example\\.(com|org|net)"), r.record().email());
             assertTrue(emails.add(r.record().email()), "duplicate email " + r.record().email());
         }
         assertEquals(100, emails.size());
