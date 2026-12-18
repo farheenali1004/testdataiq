@@ -4,6 +4,7 @@ import type {
   ApiErrorBody,
   GenerateRequest,
   GenerateResponse,
+  RagStatus,
 } from './types'
 
 /** Every failure the UI can show: a backend error body, an unreachable backend, or an unexpected reply. */
@@ -92,7 +93,24 @@ export function isAnalysisResponse(value: unknown): value is AnalysisResponse {
     Array.isArray(value.unsupportedRequirements) &&
     Array.isArray(value.clarificationQuestions) &&
     Array.isArray(value.warnings) &&
-    isRecord(value.mcp)
+    isRecord(value.mcp) &&
+    (value.rag === undefined || isRagStatus(value.rag))
+  )
+}
+
+function isRagStatus(value: unknown): value is RagStatus {
+  return (
+    isRecord(value) &&
+    typeof value.status === 'string' &&
+    Array.isArray(value.sources) &&
+    value.sources.every(
+      (s) =>
+        isRecord(s) &&
+        typeof s.sourceId === 'string' &&
+        typeof s.documentName === 'string' &&
+        typeof s.chunkIndex === 'number' &&
+        (s.similarityScore === null || typeof s.similarityScore === 'number'),
+    )
   )
 }
 

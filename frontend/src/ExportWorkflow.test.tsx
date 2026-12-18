@@ -94,18 +94,18 @@ describe('export workflow', () => {
     displayedRows.forEach((row, i) => {
       const cell = within(row).getAllByRole('cell').map((c) => c.textContent ?? '')
       expect(exported[i]).toEqual([
-        cell[7], // customerId
-        cell[8], // customerName
-        cell[9], // age
-        cell[10], // email
-        cell[11], // mobileNumber
-        cell[12], // accountBalance
-        cell[1], // scenarioId
-        cell[2], // testCategory
-        cell[3], // expectedResult
-        cell[4], // actualResult
-        cell[6] === 'None' ? '' : cell[6].replace(/, /g, ';'), // violatedRuleIds
-        cell[5], // matchStatus
+        cell[0], // customerId
+        cell[1], // customerName
+        cell[2], // age
+        cell[3], // email
+        cell[4], // mobileNumber
+        cell[5], // accountBalance
+        cell[6], // scenarioId
+        cell[7], // testCategory
+        cell[8], // expectedResult
+        cell[9], // actualResult
+        cell[10] === 'None' ? '' : cell[10].replace(/, /g, ';'), // violatedRuleIds
+        cell[11] === 'As Expected' ? 'MATCH' : 'MISMATCH', // matchStatus: the screen shows plain words, the file keeps the backend value
       ])
     })
   })

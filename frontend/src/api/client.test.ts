@@ -1,10 +1,40 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, analyzeRequirements, generateData } from './client'
+import { ApiError, analyzeRequirements, generateData, isAnalysisResponse } from './client'
 import { analysisFixture, generationFixture } from '../test/fixtures'
 
 function jsonResponse(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 }
+
+describe('analysis response compatibility', () => {
+  it('accepts a response with structured rag sources', () => {
+    const body = analysisFixture({
+      rag: {
+        status: 'RETRIEVED',
+        sources: [
+          { sourceId: 'testdataiq-boundary-testing-v1', documentName: 'boundary-testing.md', chunkIndex: 2, similarityScore: 0.58 },
+        ],
+      },
+    })
+    expect(isAnalysisResponse(body)).toBe(true)
+  })
+
+  it('still accepts a response without the rag field from an older backend', () => {
+    const { rag: _omitted, ...legacy } = analysisFixture()
+    expect(isAnalysisResponse(legacy)).toBe(true)
+  })
+
+  it('rejects a malformed rag block', () => {
+    expect(isAnalysisResponse({ ...analysisFixture(), rag: { status: 'RETRIEVED', sources: [{ sourceId: 'x' }] } })).toBe(false)
+  })
+
+  it('accepts a null similarity score when the store reported none', () => {
+    const body = analysisFixture({
+      rag: { status: 'RETRIEVED', sources: [{ sourceId: 's', documentName: 'd.md', chunkIndex: 0, similarityScore: null }] },
+    })
+    expect(isAnalysisResponse(body)).toBe(true)
+  })
+})
 
 describe('api client', () => {
   const fetchMock = vi.fn()

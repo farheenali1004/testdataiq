@@ -52,6 +52,28 @@ export interface McpStatus {
   invocations: ToolInvocation[]
 }
 
+/** A knowledge passage that was placed in the LLM prompt. similarityScore is null when not reported. */
+export interface RagSource {
+  sourceId: string
+  documentName: string
+  chunkIndex: number
+  similarityScore: number | null
+}
+
+/** Reference knowledge status. Problems are reported in warnings, not here. */
+export type RagStatusValue =
+  | 'RETRIEVED'
+  | 'NO_MATCHES'
+  | 'CONTEXT_LIMIT'
+  | 'INDEX_UNAVAILABLE'
+  | 'RETRIEVAL_FAILED'
+  | 'EMPTY_QUERY'
+
+export interface RagStatus {
+  status: RagStatusValue
+  sources: RagSource[]
+}
+
 export interface AnalysisResponse {
   datasetName: string
   rules: ExtractedRule[]
@@ -61,6 +83,8 @@ export interface AnalysisResponse {
   warnings: string[]
   mcp: McpStatus
   model: string
+  /** Added in Milestone 9. Optional so responses from older backends still type-check. */
+  rag?: RagStatus
 }
 
 // ---- POST /api/generate ---------------------------------------------------------------

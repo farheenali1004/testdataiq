@@ -18,7 +18,28 @@ Request:
 
 Response `200`: `datasetName`, `rules` (`ruleId`, `field`, `operator`, `value`, `description`),
 `scenarioSummary`, `unsupportedRequirements`, `clarificationQuestions`, `warnings`, `mcp`
-(`status` USED or NOT_USED, `invocations`), `model`.
+(`status` USED or NOT_USED, `invocations`), `model`, and `rag` (added in Milestone 9).
+
+`rag` reports the reference knowledge used for the analysis:
+- `status`: `RETRIEVED`, `NO_MATCHES`, `CONTEXT_LIMIT` (passages were found but none fit the prompt limit),
+  `INDEX_UNAVAILABLE`, `RETRIEVAL_FAILED`, or `EMPTY_QUERY`.
+- `sources`: only the passages placed in the LLM prompt, in rank order. Each has `sourceId`,
+  `documentName`, `chunkIndex`, and `similarityScore` (a number, or `null` when the store reports none).
+  `sources` is empty for every status except `RETRIEVED` and `CONTEXT_LIMIT`.
+
+```json
+"rag": {
+  "status": "RETRIEVED",
+  "sources": [
+    { "sourceId": "testdataiq-boundary-testing-v1", "documentName": "boundary-testing.md",
+      "chunkIndex": 2, "similarityScore": 0.5878 }
+  ]
+}
+```
+
+Problems are also listed in `warnings`: `INDEX_UNAVAILABLE`, `RETRIEVAL_FAILED`, and `CONTEXT_LIMIT` each add a
+warning. A successful retrieval and a plain `NO_MATCHES` add no warning. The analysis continues in every case.
+The `rag` field is additive: clients that ignore it keep working.
 
 The **approved plan** that the frontend submits to section 2 is the `rules` array from this response
 (only `field`, `operator` and `value` are used).

@@ -6,19 +6,37 @@ interface PlanReviewProps {
   stale: boolean
   busy: boolean
   approvalWasReset: boolean
+  /** Warnings, unsupported requirements and clarification questions the reviewer should read first. */
+  noteCount: number
   onApprove: () => void
   onAnalyzeAgain: () => void
 }
 
-export function PlanReview({ rules, approved, stale, busy, approvalWasReset, onApprove, onAnalyzeAgain }: PlanReviewProps) {
+export function PlanReview({
+  rules,
+  approved,
+  stale,
+  busy,
+  approvalWasReset,
+  noteCount,
+  onApprove,
+  onAnalyzeAgain,
+}: PlanReviewProps) {
   const canApprove = !approved && !stale && !busy && rules.length > 0
   return (
-    <section className="card" aria-labelledby="approval-heading">
-      <h2 id="approval-heading">3. Review and approve the plan</h2>
+    <section id="step-approval" className="card card--approval" aria-labelledby="approval-heading">
+      <p className="eyebrow">Step 3</p>
+      <h2 id="approval-heading" tabIndex={-1}>Review &amp; approve</h2>
       <p>
         Check the rules above. Data generation is disabled until you approve this plan.
         Approval is recorded in this browser session only; the backend does not verify it.
       </p>
+      {noteCount > 0 && (
+        <p className="notice notice--warning">
+          This analysis has {noteCount} {noteCount === 1 ? 'note' : 'notes'} (unsupported requirements, questions or
+          warnings). Read them under Analysis details before approving.
+        </p>
+      )}
 
       {approvalWasReset && !approved && (
         <p className="notice notice--warning" role="status">

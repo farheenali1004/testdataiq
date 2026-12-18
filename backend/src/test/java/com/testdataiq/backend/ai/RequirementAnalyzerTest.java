@@ -4,6 +4,7 @@ import static com.testdataiq.backend.ai.AnalysisFixtures.BOUNDARY_TOOL;
 import static com.testdataiq.backend.ai.AnalysisFixtures.SCHEMA_TOOL;
 import static com.testdataiq.backend.ai.AnalysisFixtures.VALID_REPLY;
 import static com.testdataiq.backend.ai.AnalysisFixtures.analyzer;
+import static com.testdataiq.backend.ai.AnalysisFixtures.noMatchKnowledge;
 import static com.testdataiq.backend.ai.AnalysisFixtures.obedientModel;
 import static com.testdataiq.backend.ai.AnalysisFixtures.okTool;
 import static com.testdataiq.backend.ai.AnalysisFixtures.request;
@@ -223,7 +224,7 @@ class RequirementAnalyzerTest {
     void missingApiKeyIsReportedAndTheModelIsNeverCalled() {
         ScriptedGateway gateway = obedientModel(VALID_REPLY);
         var noKey = new RequirementAnalyzer(new AiSettings(" ", "test/model", "0.0", "2000"), gateway,
-                tools(okTool(SCHEMA_TOOL), okTool(BOUNDARY_TOOL)));
+                tools(okTool(SCHEMA_TOOL), okTool(BOUNDARY_TOOL)), noMatchKnowledge());
 
         AnalysisException e = failure(noKey, TEXT);
 
@@ -235,7 +236,7 @@ class RequirementAnalyzerTest {
     @Test
     void missingModelIsReported() {
         var noModel = new RequirementAnalyzer(new AiSettings("k", "", "0.0", "2000"), obedientModel(VALID_REPLY),
-                tools(okTool(SCHEMA_TOOL), okTool(BOUNDARY_TOOL)));
+                tools(okTool(SCHEMA_TOOL), okTool(BOUNDARY_TOOL)), noMatchKnowledge());
         AnalysisException e = failure(noModel, TEXT);
         assertEquals(AnalysisErrorCode.AI_NOT_CONFIGURED, e.code());
         assertTrue(e.details().get(0).contains("CHAT_MODEL"));

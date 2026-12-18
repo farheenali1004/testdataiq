@@ -1,5 +1,10 @@
 package com.testdataiq.backend.ai;
 
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import com.testdataiq.backend.ai.rag.KnowledgeRetriever;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
@@ -106,7 +111,22 @@ final class AnalysisFixtures {
     }
 
     static RequirementAnalyzer analyzer(LlmGateway gateway, McpToolSource source) {
-        return new RequirementAnalyzer(settings(), gateway, source);
+        return analyzer(gateway, source, noMatchKnowledge());
+    }
+
+    static RequirementAnalyzer analyzer(LlmGateway gateway, McpToolSource source, KnowledgeRetriever knowledge) {
+        return new RequirementAnalyzer(settings(), gateway, source, knowledge);
+    }
+
+    /** Retrieval stub with a fixed answer. Mockito means no index, no embedding model, and no network. */
+    static KnowledgeRetriever knowledge(KnowledgeRetriever.Result result) {
+        KnowledgeRetriever retriever = mock(KnowledgeRetriever.class);
+        when(retriever.retrieve(anyString())).thenReturn(result);
+        return retriever;
+    }
+
+    static KnowledgeRetriever noMatchKnowledge() {
+        return knowledge(new KnowledgeRetriever.Result(KnowledgeRetriever.Status.NO_MATCHES, List.of(), "no match"));
     }
 
     static AnalysisRequest request(String text) {

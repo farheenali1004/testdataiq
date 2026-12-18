@@ -27,6 +27,7 @@ export function analysisFixture(overrides: Partial<AnalysisResponse> = {}): Anal
       invocations: [{ tool: 'get_supported_schema', outcome: 'SUCCESS', detail: null }],
     },
     model: 'anthropic/claude-haiku-4.5',
+    rag: { status: 'NO_MATCHES', sources: [] },
     ...overrides,
   }
 }

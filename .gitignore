@@ -42,3 +42,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Local RAG knowledge index (generated from backend knowledge documents; rebuilt when needed)
+backend/data/
