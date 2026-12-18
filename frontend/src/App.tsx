@@ -18,15 +18,17 @@ import {
 } from './domain/approval'
 import {
   EMPTY_FORM,
-  SAMPLE_FORM,
+  findSample,
   hasErrors,
   randomSeed,
+  sampleFormPatch,
   seedFromText,
   toGenerateRequest,
   validateForm,
   validateGenerationInput,
   type FormErrors,
   type RequirementForm,
+  type SampleId,
 } from './domain/requirementForm'
 
 type AnalysisState =
@@ -139,12 +141,11 @@ export default function App() {
     })
   }
 
-  const loadSample = () => {
-    setForm(SAMPLE_FORM)
-    setFormErrors({})
-    setApproval(null)
-    setApprovalReset(false)
-    setGeneration({ status: 'idle' })
+  // Loading a sample only fills the requirements (and a suggested name). It goes through updateForm, so an
+  // approval for the previous text is withdrawn exactly as it is when the user types. It never runs analysis.
+  const loadSample = (id: SampleId) => {
+    const sample = findSample(id)
+    if (sample) updateForm(sampleFormPatch(form, sample))
   }
 
   const reportFormErrors = (errors: FormErrors) => {

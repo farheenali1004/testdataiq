@@ -299,7 +299,9 @@ violated rules, and MATCH or MISMATCH), `coverage` (with reasons for anything un
 The React app at `http://localhost:5173` walks through five steps (the labels shown in the UI are in parentheses):
 
 1. **Requirements.** Dataset name, plain-language rules, record count (1 to 100), scenario categories, and
-   an optional seed. "Load customer registration example" fills in the sample. Mandatory inputs are checked
+   an optional seed. "Start from a testing example" offers four ready-made examples (customer registration, KYC-style
+   data validation, email uniqueness, boundary values). Choosing one fills the requirements and suggests a dataset name;
+   it does not run analysis, and the text can be edited. Mandatory inputs are checked
    before analysis.
 2. **AI analysis.** Calls `/api/analysis/requirements`. Shows the extracted rules, unsupported requirements,
    clarification questions, warnings, scenario summary, the retrieved knowledge, and the MCP tool calls the

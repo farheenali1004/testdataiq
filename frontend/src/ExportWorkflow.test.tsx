@@ -24,7 +24,7 @@ function readBlob(blob: Blob): Promise<string> {
 
 /** Runs the workflow up to a successful generation with seed 2026 and 12 records. */
 async function generateWithSeed(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole('button', { name: 'Load customer registration example' }))
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Start from a testing example' }), 'registration')
   await user.click(screen.getByRole('button', { name: 'Analyze requirements' }))
   await user.click(await screen.findByRole('button', { name: 'Approve plan' }))
   await user.type(screen.getByRole('textbox', { name: 'Random seed (optional)' }), '2026')
@@ -53,7 +53,7 @@ describe('export workflow', () => {
   it('shows no export controls before generation', async () => {
     const user = userEvent.setup()
     render(<App />)
-    await user.click(screen.getByRole('button', { name: 'Load customer registration example' }))
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Start from a testing example' }), 'registration')
     await user.click(screen.getByRole('button', { name: 'Analyze requirements' }))
     await screen.findByRole('button', { name: 'Approve plan' })
 

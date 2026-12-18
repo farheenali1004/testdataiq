@@ -1,6 +1,13 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { SCENARIO_CATEGORIES, type ScenarioCategory } from '../api/types'
-import { LIMITS, type FormErrors, type RequirementForm } from '../domain/requirementForm'
+import {
+  LIMITS,
+  REQUIREMENT_SAMPLES,
+  findSample,
+  type FormErrors,
+  type RequirementForm,
+  type SampleId,
+} from '../domain/requirementForm'
 import { SUPPORTED_FIELDS } from '../domain/supportedFields'
 
 interface RequirementsFormProps {
@@ -13,7 +20,7 @@ interface RequirementsFormProps {
    */
   errorFocusToken?: number
   onChange: (patch: Partial<RequirementForm>) => void
-  onLoadSample: () => void
+  onLoadSample: (id: SampleId) => void
   onAnalyze: () => void
 }
 
@@ -48,6 +55,15 @@ export function RequirementsForm({
 }: RequirementsFormProps) {
   const formRef = useRef<HTMLFormElement>(null)
   const errorList = FIELD_ORDER.filter(({ key }) => errors[key] !== undefined)
+  const [sampleId, setSampleId] = useState<SampleId | ''>('')
+  const selectedSample = sampleId === '' ? undefined : findSample(sampleId)
+
+  const chooseSample = (value: string) => {
+    const sample = findSample(value)
+    if (!sample) return
+    setSampleId(sample.id)
+    onLoadSample(sample.id)
+  }
 
   // Move focus only when a submit has just failed, never while the user is editing.
   const errorsRef = useRef(errors)
@@ -87,10 +103,28 @@ export function RequirementsForm({
           <p className="eyebrow">Step 1</p>
           <h2 id="requirements-heading">Requirements</h2>
         </div>
-        <button type="button" className="button button--secondary" onClick={onLoadSample} disabled={busy}>
-          Load customer registration example
-        </button>
+        <div className="sample-picker">
+          <label htmlFor="sample-select" className="sample-picker__label">Start from a testing example</label>
+          <select
+            id="sample-select"
+            className="sample-picker__select"
+            value={sampleId}
+            onChange={(e) => chooseSample(e.target.value)}
+            aria-describedby="sample-hint"
+            disabled={busy}
+          >
+            <option value="">Choose an example</option>
+            {REQUIREMENT_SAMPLES.map((sample) => (
+              <option key={sample.id} value={sample.id}>{sample.label}</option>
+            ))}
+          </select>
+        </div>
       </div>
+      <p id="sample-hint" className="field__hint">
+        {selectedSample
+          ? `${selectedSample.description} Fills the requirements below; edit them freely. Nothing is analysed until you press Analyze requirements.`
+          : 'Fills the requirements below; edit them freely. Nothing is analysed until you press Analyze requirements.'}
+      </p>
 
       <section className="supported" aria-labelledby="supported-heading">
         <h3 id="supported-heading">Supported fields</h3>

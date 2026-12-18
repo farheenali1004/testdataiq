@@ -18,16 +18,81 @@ export interface RequirementForm {
 
 export type FormErrors = Partial<Record<keyof RequirementForm, string>>
 
-export const SAMPLE_REQUIREMENTS =
-  'Generate customer registration data. Customer age must be between 18 and 65. ' +
-  'Email must be unique. Account balance cannot be negative.'
+export type SampleId = 'registration' | 'kyc' | 'email-uniqueness' | 'boundary'
 
-export const SAMPLE_FORM: RequirementForm = {
-  datasetName: 'Customer Registration',
-  requirements: SAMPLE_REQUIREMENTS,
-  recordCount: '12',
-  categories: [...SCENARIO_CATEGORIES],
-  seed: '',
+export interface RequirementSample {
+  id: SampleId
+  /** Name shown in the sample selector. */
+  label: string
+  /** One line shown under the selector. */
+  description: string
+  /** Suggested dataset name. Applied only when the user has not typed their own name. */
+  datasetName: string
+  /** Plain-language requirements, written with the supported field and operator names. */
+  requirements: string
+}
+
+/**
+ * Ready-made testing examples. Each uses only the six supported fields and their operators. The KYC
+ * example is a data-validation exercise with made-up data, not identity verification.
+ */
+export const REQUIREMENT_SAMPLES: readonly RequirementSample[] = [
+  {
+    id: 'registration',
+    label: 'Customer registration',
+    description: 'Age between 18 and 65, a valid email address, and an account balance that is not negative.',
+    datasetName: 'Customer Registration',
+    requirements:
+      'Generate customer registration data. Customer age must be between 18 and 65. ' +
+      'Email must be in a valid email format. Account balance cannot be negative.',
+  },
+  {
+    id: 'kyc',
+    label: 'KYC-style data validation (testing example)',
+    description:
+      'Testing example only, not real identity verification. Requires a customer name and a 10-digit mobile number, ' +
+      'and a unique customer ID.',
+    datasetName: 'KYC-Style Test Data',
+    requirements:
+      'Generate KYC-style test data for testing only, not real identity verification. ' +
+      'Customer name is required. Mobile number is required and must be exactly 10 digits. ' +
+      'Mobile number must contain digits only. Customer ID must be unique.',
+  },
+  {
+    id: 'email-uniqueness',
+    label: 'Email uniqueness testing',
+    description: 'A required email address in a valid format, with no two records sharing an address.',
+    datasetName: 'Email Uniqueness Test Data',
+    requirements:
+      'Generate test data for email uniqueness testing. Email is required. ' +
+      'Email must be in a valid email format. Email must be unique.',
+  },
+  {
+    id: 'boundary',
+    label: 'Boundary value testing',
+    description: 'Age between 18 and 65, and an account balance between 0 and 10000, so records fall on the limits.',
+    datasetName: 'Boundary Value Test Data',
+    requirements:
+      'Generate boundary value test data. Customer age must be between 18 and 65. ' +
+      'Account balance must be between 0 and 10000.',
+  },
+]
+
+export function findSample(id: string): RequirementSample | undefined {
+  return REQUIREMENT_SAMPLES.find((sample) => sample.id === id)
+}
+
+/**
+ * The form fields a sample changes. Only the requirements text and, when it is safe, the dataset name.
+ * A name the user typed is kept. Record count, seed and scenario categories are never changed.
+ */
+export function sampleFormPatch(form: RequirementForm, sample: RequirementSample): Partial<RequirementForm> {
+  const current = form.datasetName.trim()
+  const suggested = REQUIREMENT_SAMPLES.some((s) => s.datasetName === current)
+  const replaceName = current === '' || suggested
+  return replaceName
+    ? { requirements: sample.requirements, datasetName: sample.datasetName }
+    : { requirements: sample.requirements }
 }
 
 export const EMPTY_FORM: RequirementForm = {
